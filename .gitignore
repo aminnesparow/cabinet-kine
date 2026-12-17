@@ -1,0 +1,4 @@
+# Outils de développement, inutiles en ligne
+dev/
+serve.py
+__pycache__/

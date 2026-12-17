@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cabinet Corps & Mouvement</title>
+<meta name="claude:search" content="Site d'un cabinet de kinésithérapie, blanc et épuré comme une page produit haut de gamme. On fait tourner une maquette 3D toute blanche du cabinet, avec son gazon noir gradué, ses grands miroirs et ses machines, où des patients et deux kinés font leurs exercices, on visite les pièces, puis on touche une planche anatomique, de face ou de dos : la zone choisie s'agrandit, ses muscles sont nommés, et l'on peut décrire sa douleur pour son rendez-vous. Équipe, déroulé et horaires suivent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Corps et Mouvement, accueil">Corps &amp; Mouvement</a>
+  <nav aria-label="Sections">
+    <ul class="links">
+      <li><a href="#cabinet">Le cabinet</a></li>
+      <li><a href="#soins">Soins</a></li>
+      <li><a href="#deroule">Déroulé</a></li>
+      <li><a href="#equipe">Équipe</a></li>
+      <li><a href="#infos">Infos</a></li>
+    </ul>
+  </nav>
+  <a class="btn btn-sm" href="#infos">Rendez-vous</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">Kinésithérapie et rééducation, Paris 11<sup>e</sup></p>
+    <h1 class="script">Corps &amp; Mouvement</h1>
+    <p class="lead">Une grande salle de rééducation, trois box de soins et deux kinés qui vous suivent du premier bilan jusqu'à l'autonomie.</p>
+    <div class="cta">
+      <a class="btn" href="#infos">Prendre rendez-vous</a>
+      <a class="more" href="#cabinet" id="go-visit">Visiter le cabinet</a>
+    </div>
+  </section>
+
+  <section class="cabinet" id="cabinet" aria-label="Le cabinet en 3D">
+    <div class="stage-wrap">
+      <div class="stage">
+        <canvas id="scene" tabindex="0" aria-label="Maquette 3D du cabinet : glisser pour tourner, molette ou pincer pour zoomer, cliquer sur une pièce pour y entrer"></canvas>
+        <div id="labels" class="labels" aria-hidden="true"></div>
+        <div id="loader" class="loader" role="status"><span class="spin" aria-hidden="true"></span>Chargement de la maquette 3D</div>
+      </div>
+      <aside id="room-card" class="room-card" aria-live="polite" hidden>
+        <button type="button" class="close" id="card-close" aria-label="Fermer la fiche">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+        <p class="rc-kind" id="rc-kind"></p>
+        <h2 class="rc-name script" id="rc-name"></h2>
+        <p class="rc-text" id="rc-text"></p>
+        <ul class="rc-now" id="rc-now"></ul>
+      </aside>
+    </div>
+    <div class="controls" role="group" aria-label="Affichage de la maquette">
+      <button type="button" class="pill" id="btn-reset">Vue d'ensemble</button>
+      <button type="button" class="pill" id="btn-tour" aria-pressed="false">Visite guidée</button>
+      <button type="button" class="pill" id="btn-muscles" aria-pressed="false">Muscles sollicités</button>
+      <button type="button" class="pill" id="btn-play">Pause</button>
+    </div>
+    <nav class="rooms" aria-label="Pièces du cabinet"><ul id="room-list"></ul></nav>
+    <p class="hint">Glissez pour tourner autour du cabinet, touchez une pièce pour y entrer.</p>
+  </section>
+
+  <section class="soins band" id="soins">
+    <div class="head">
+      <h2 class="script">Les soins</h2>
+      <p class="sub">Touchez une zone de la planche, de face ou de dos : elle s'agrandit, les muscles sont nommés et vous voyez comment nous la soignons. Vous avez mal ? Décrivez votre douleur en quelques touches pour votre rendez-vous.</p>
+    </div>
+    <div class="planche">
+      <figure class="plate" id="plate" data-view="f">
+        <svg id="plate-svg" viewBox="-330 -40 1512 1674" role="group" aria-label="Planche anatomique : muscles du corps humain, vue de face. Choisissez une zone pour l'agrandir.">
+          <image data-v="f" href="img/ecorche-face.webp" x="0" y="0" width="852" height="1594"/>
+          <image data-v="b" href="img/ecorche-dos.webp" x="0" y="0" width="852" height="1594"/>
+        </svg>
+        <div class="seg seg-sm plate-view" id="plate-view" role="radiogroup" aria-label="Vue de la planche">
+          <button type="button" role="radio" data-v="f" aria-checked="true">Face</button>
+          <button type="button" role="radio" data-v="b" aria-checked="false" tabindex="-1">Dos</button>
+        </div>
+        <div class="plate-bar">
+          <button type="button" class="plate-back" id="plate-back"><span aria-hidden="true">‹</span> Tout le corps</button>
+          <p class="plate-title script" id="plate-title" aria-live="polite"></p>
+        </div>
+        <div class="plate-tip" id="plate-tip" aria-hidden="true"></div>
+        <figcaption class="plate-hint" id="plate-hint">Choisissez une zone pour l'agrandir. La planche vous fait face : votre droite est à gauche.</figcaption>
+      </figure>
+      <div class="soin">
+        <div class="seg" role="tablist" aria-label="Affichage">
+          <button type="button" role="tab" id="tab-soin" aria-selected="true" aria-controls="panel-soin">Le soin</button>
+          <button type="button" role="tab" id="tab-douleur" aria-selected="false" aria-controls="panel-douleur" tabindex="-1">Décrire ma douleur</button>
+        </div>
+        <div id="panel-soin" role="tabpanel" aria-labelledby="tab-soin">
+          <div class="tabs" id="soin-tabs" role="group" aria-label="Choisir un soin"></div>
+          <article class="detail" aria-live="polite">
+            <p class="tag" id="soin-tag">Ligament croisé, prothèse, entorse</p>
+            <h3 id="soin-title">Genou et ligaments</h3>
+            <p id="soin-text">Récupérer la flexion, réveiller le quadriceps, puis préparer le retour au sport ou à la vie active, par étapes contrôlées.</p>
+            <ul class="items" id="soin-items"></ul>
+          </article>
+          <button type="button" class="more to-pain" id="to-pain">Vous avez mal ici ? Décrire ma douleur <span aria-hidden="true">›</span></button>
+        </div>
+        <div class="pain" id="panel-douleur" role="tabpanel" aria-labelledby="tab-douleur" hidden>
+          <div class="pain-pick">
+            <label for="pain-zone">Où avez-vous mal ?</label>
+            <select id="pain-zone"><option value="">Choisir une zone</option></select>
+          </div>
+          <p class="pain-empty" id="pain-empty">Touchez la planche à l'endroit où vous avez mal, ou choisissez une zone dans la liste.</p>
+          <div class="pain-body" id="pain-body" hidden>
+            <h3 id="pain-name"></h3>
+            <div class="seg seg-sm" id="pain-side" role="radiogroup" aria-label="Côté"></div>
+            <p class="alert" id="pain-alert" hidden></p>
+            <p class="pain-tip" id="pain-tip" hidden></p>
+            <fieldset><legend>Précisez</legend><div class="chips" data-g="pre"></div></fieldset>
+            <fieldset class="eva">
+              <legend>Intensité <output id="pain-out" for="pain-range">à indiquer</output></legend>
+              <input type="range" id="pain-range" min="0" max="10" step="1" value="0" aria-describedby="pain-scale">
+              <p class="scale" id="pain-scale"><span>0 · aucune douleur</span><span>10 · la pire imaginable</span></p>
+            </fieldset>
+            <fieldset><legend>Comment est-elle ?</legend><div class="chips" data-g="ty"></div></fieldset>
+            <fieldset><legend>Quand ?</legend><div class="chips" data-g="mo"></div></fieldset>
+            <fieldset><legend>Ce qui la réveille</legend><div class="chips" data-g="ge"></div></fieldset>
+            <fieldset><legend>Depuis quand ?</legend><div class="chips" data-g="du"></div></fieldset>
+            <fieldset><legend>Comment a-t-elle commencé ?</legend><div class="chips" data-g="or"></div></fieldset>
+          </div>
+          <div class="note" id="note">
+            <div class="note-head"><h4>Ma note pour le rendez-vous</h4><span id="note-count"></span></div>
+            <div class="note-list" id="note-list"></div>
+            <div class="note-actions">
+              <button type="button" class="btn btn-sm" id="note-copy" disabled>Copier la note</button>
+              <button type="button" class="pill pill-sm" id="note-share" hidden>Partager</button>
+              <button type="button" class="pill pill-sm" id="note-clear" disabled>Effacer</button>
+              <a class="more" href="#infos">Prendre rendez-vous <span aria-hidden="true">›</span></a>
+            </div>
+          </div>
+          <p class="fine">Rien n'est envoyé ni enregistré : la note s'efface quand vous quittez la page. Cet outil aide à décrire, il ne remplace pas un avis médical. Douleur brutale et très intense, douleur dans la poitrine, fièvre, perte de force ou de sensibilité, troubles urinaires : appelez le 15.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="deroule band soft" id="deroule">
+    <div class="head">
+      <h2 class="script">Le déroulé</h2>
+      <p class="sub">Du premier bilan à l'autonomie, la prise en charge avance par étapes, de la box à la grande salle.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="when">Première séance</span><h3>Le bilan</h3><p>On vous écoute, on teste mobilité, force et douleur, et on fixe ensemble des objectifs concrets.</p><span class="bar" aria-hidden="true"><i style="width:12%"></i></span></li>
+      <li><span class="when">Premières semaines</span><h3>Les soins en box</h3><p>Calmer la douleur et retrouver de l'amplitude : thérapie manuelle, mobilisations, conseils.</p><span class="bar" aria-hidden="true"><i style="width:38%"></i></span></li>
+      <li><span class="when">Ensuite</span><h3>La grande salle</h3><p>Renforcement, équilibre, reprise de la marche ou du sport, avec un kiné à côté de vous.</p><span class="bar" aria-hidden="true"><i style="width:72%"></i></span></li>
+      <li><span class="when">Fin de prise en charge</span><h3>L'autonomie</h3><p>Vous repartez avec un programme d'exercices simple à continuer chez vous.</p><span class="bar" aria-hidden="true"><i style="width:100%"></i></span></li>
+    </ol>
+  </section>
+
+  <section class="equipe band" id="equipe">
+    <div class="head">
+      <h2 class="script">L'équipe</h2>
+      <p class="sub">Deux kinésithérapeutes, présents en box comme en grande salle, chacun avec ses spécialités.</p>
+    </div>
+    <ul class="team">
+      <li><img src="img/detail-genou.webp" alt="Planche anatomique : muscles et tendons des genoux" width="360" height="450" loading="lazy"><div class="who"><p class="name script">Camille</p><p class="role">Kinésithérapeute</p><p class="spec">Sport, genou, cheville, équilibre</p></div></li>
+      <li><img src="img/detail-epaule.webp" alt="Planche anatomique : muscles de l'épaule et du bras" width="360" height="450" loading="lazy"><div class="who"><p class="name script">Hugo</p><p class="role">Kinésithérapeute</p><p class="spec">Dos, épaule, thérapie manuelle</p></div></li>
+    </ul>
+  </section>
+
+  <section class="infos band soft" id="infos">
+    <div class="infos-grid">
+      <div>
+        <h2 class="script">Venir au cabinet</h2>
+        <p class="sub">Sur rendez-vous, avec votre prescription médicale si vous en avez une. Pensez à une tenue souple et à vos derniers examens.</p>
+        <dl class="contact">
+          <div><dt>Téléphone</dt><dd><a href="tel:+33199001234">01 99 00 12 34</a></dd></div>
+          <div><dt>Adresse</dt><dd>12 rue des Lilas, 75011 Paris</dd></div>
+          <div><dt>Accès</dt><dd>Entrée de plain-pied, accueil juste en face de la porte</dd></div>
+        </dl>
+        <a class="btn" href="tel:+33199001234">Appeler pour un rendez-vous</a>
+        <p class="sample">Site de démonstration : le cabinet, son équipe, son adresse, son téléphone et ses horaires sont fictifs.</p>
+      </div>
+      <div class="hours-card">
+        <h3>Horaires</h3>
+        <ul class="hours" id="hours">
+          <li data-d="0"><span class="d">Lundi</span><span class="t">8 h – 20 h</span><span class="tbar" aria-hidden="true"><i style="left:7.1%;width:85.7%"></i></span></li>
+          <li data-d="1"><span class="d">Mardi</span><span class="t">8 h – 20 h</span><span class="tbar" aria-hidden="true"><i style="left:7.1%;width:85.7%"></i></span></li>
+          <li data-d="2"><span class="d">Mercredi</span><span class="t">8 h – 20 h</span><span class="tbar" aria-hidden="true"><i style="left:7.1%;width:85.7%"></i></span></li>
+          <li data-d="3"><span class="d">Jeudi</span><span class="t">8 h – 20 h</span><span class="tbar" aria-hidden="true"><i style="left:7.1%;width:85.7%"></i></span></li>
+          <li data-d="4"><span class="d">Vendredi</span><span class="t">8 h – 20 h</span><span class="tbar" aria-hidden="true"><i style="left:7.1%;width:85.7%"></i></span></li>
+          <li data-d="5"><span class="d">Samedi</span><span class="t">8 h – 13 h</span><span class="tbar" aria-hidden="true"><i style="left:7.1%;width:35.7%"></i></span></li>
+          <li data-d="6"><span class="d">Dimanche</span><span class="t">Fermé</span><span class="tbar" aria-hidden="true"></span></li>
+        </ul>
+        <p class="scale" aria-hidden="true"><span>7 h</span><span>14 h</span><span>21 h</span></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot band">
+  <p class="logo">Corps &amp; Mouvement</p>
+  <p>Cabinet de kinésithérapie et de rééducation, site de démonstration.</p>
+  <p class="credits">Planches anatomiques, via Wikimedia Commons : de face, Mikael Häggström, domaine public ; de dos, OpenStax, <i>Anatomy and Physiology</i>, licence CC BY 4.0, légendes retirées et couleurs retouchées.</p>
+  <a href="#top">Revenir en haut</a>
+</footer>
+
+<script src="js/site.js" defer></script>
+<script type="module" src="js/cabinet/main.js"></script>
+</body>
+</html>
